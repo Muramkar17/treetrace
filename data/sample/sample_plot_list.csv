@@ -1,0 +1,61 @@
+plot_id,farmer_name,village,area_ha,species,planting_date,trees_planted,latitude,longitude
+SB-001,Rajendra Kol,Rampur Kalan,0.25,Melia dubia,2024-07-15,115,24.452735,83.031525
+SB-002,Ramesh Yadav,Rampur Kalan,1.55,Teak,2023-06-22,708,24.452452,83.037901
+SB-003,Ramesh Yadaw,Rampur Kalan,1.43,Eucalyptus,2023-07-07,771,24.452539,83.043078
+SB-004,Phoolmati Bind,Rampur Kalan,1.84,Amla,2023-07-08,1080,24.452786,83.049915
+SB-005,Jagdish Yadav,Rampur Kalan,0.83,Melia dubia,2023-06-27,414,24.458529,83.031053
+SB-006,Bhola Prajapati,Rampur Kalan,1.84,Mahogni,2023-08-11,1285,24.458702,83.037434
+SB-007,Jagdish Kharwar,Rampur Kalan,0.53,Mahogany,2024-07-07,233,24.458806,83.043811
+SB-008,Rambali Patel,Rampur Kalan,0.42,Teak,2024-07-12,252,24.458349,83.049984
+SB-009,Phoolmati Maurya,Rampur Kalan,1.81,Amla,2024-07-09,1027,24.464794,83.031320
+SB-010,Ramdulari Chero,Rampur Kalan,0.96,Melia dubia,2023-08-11,515,24.464653,83.037567
+SB-011,Ramdulari Kushwaha,Rampur Kalan,0.45,Teak,2024-08-01,229,24.464,83.043
+SB-012,Rajendra Maurya,Rampur Kalan,1.1,Amla,2023-07-10,569,24.464400,83.049126
+SB-013,Kamla Kol,Bhaluhi,0.75,Eucalyptus,2024-07-22,344,24.471204,83.074617
+SB-013,Shivnath Maurya,Bhaluhi,0.61,Amla,2024-07-10,352,24.471168,83.080299
+SB-015,Jagdish Kol,Bhaluhi,0.9,Mahogany,2023-06-10,557,24.471322,83.086429
+SB-016,Sukhdei Maurya,Bhaluhi,1.64,Teak,2023-08-22,907,24.471965,83.092913
+SB-017,Ramesh Kharwar,Bhaluhi,1.26,Amla,2024-06-10,881,24.477892,83.074675
+SB-018,Sukhdei Kharwar,Bhaluhi,0.53,Teak,2023-08-12,246,24.477156,83.080505
+SB-019,Munni Maurya,Bhaluhi,0.97,Mahogni,2024-06-16,413,24.477937,83.086637
+SB-020,Sita Kushwaha,Bhaluhi,0.87,Mango,2023-07-19,481,24.477816,83.092222
+SB-021,Ramdulari Maurya,Bhaluhi,0.59,Eucalyptus,2023-07-11,331,24.477816,83.092222
+SB-022,Ramesh Patel,Bhaluhi,0.86,Mango,2024-06-17,358,24.483846,83.080846
+SB-023,Ramesh Patel,Bhaluhi,1.27,Eucalyptus,2023-08-01,680,24.483337,83.086879
+SB-024,Sukhdei Patel,Bhaluhi,1.13,Mango,2023-08-22,663,24.483544,83.092405
+SB-025,Shivnath Yadav,Ghorawal Khurd,0.39,Melia dubia,2024-08-11,195,24.433982,83.102442
+SB-026,Rajendra Patel,Ghorawal Khurd,1.74,Eucalyptus,2023-06-08,773,24.433922,83.108628
+SB-027,Rajendra Gond,Ghorawal Khurd,1.42,Amla,2023-08-22,834,24.433242,83.114722
+SB-028,Jagdish Maurya,Ghorawal Khurd,1.3,Mango,2024-07-04,567,24.433380,83.120232
+SB-029,Phoolmati Gond,Ghorawal Khurd,0.88,Teak,2024-07-01,536,24.439028,83.102932
+SB-030,Basanti Yadav,Ghorawal Khurd,0.46,Teak,2023-06-19,278,24.439387,83.108157
+SB-031,Phulmati Gond,Ghorawal Khurd,1.64,Eucalyptus,2024-06-15,798,24.439507,83.114550
+SB-032,Chandrika Prajapati,Ghorawal Khurd,0.89,Amla,2023-07-10,449,24.439602,83.120585
+SB-033,Lallan Kharwar,Ghorawal Khurd,1.65,Mahogany,2024-08-23,878,24.445433,83.102437
+SB-034,Shivnath Chero,Ghorawal Khurd,0.26,Amla,2023-06-04,132,24.445550,83.108938
+SB-035,Lallan Kol,Ghorawal Khurd,1.45,Melia dubia,2024-06-20,829,83.114692,24.445729
+SB-036,Munni Prajapati,Ghorawal Khurd,0.54,Eucalyptus,2023-06-08,359,24.445357,83.120819
+SB-037,Basanti Gond,Patwadh,1.54,Teak,2024-08-17,768,24.498369,83.045849
+SB-038,Sukhdei Prajapati,Patwadh,1.24,mahagony,2024-06-09,823,24.498027,83.051816
+SB-039,Ramesh Gond,Patwadh,0.89,Teak,2024-06-01,580,24.498125,83.057475
+SB-040,Geeta Kharwar,Patwadh,0.68,Melia dubia,2023-08-07,431,24.498909,83.063609
+SB-041,Hiralal Kharwar,Patwadh,0.57,Melia dubia,2024-08-21,253,24.504532,83.045036
+SB-042,Sita Prajapati,Patwadh,0.71,Teak,2023-07-20,480,24.504069,83.051220
+SB-043,Sukhdei Gond,Patwadh,0.69,Mahogany,2024-08-21,473,24.504184,83.057946
+SB-044,Rajendra Maurya,Patwadh,0.88,Eucalyptus,2023-06-24,553,24.504140,83.063173
+SB-045,Lallan Prajapati,Patwadh,1.46,Mahogany,2024-07-06,717,24.510229,83.045316
+SB-046,Bhola Chero,Patwadh,1.09,Melia dubia,2024-07-23,730,24.510310,83.051684
+SB-047,Basanti Chero,Patwadh,0.65,Teak,2023-06-11,429,24.510,83.058
+SB-048,Lallan Kushwaha,Patwadh,0.76,Amla,2024-07-02,400,24.510255,83.063856
+SB-049,Kamla Kol,Karma,1.42,Mango,2024-08-26,768,24.419624,83.058218
+SB-050,Lallan Kushwaha,Karma,1.41,Melia dubia,2024-08-07,904,24.419418,83.064744
+SB-051,Suresh Patel,Karma,0.47,Melia dubia,2024-06-24,217,24.419341,83.070391
+SB-052,Rajendra Kushwaha,Karma,1.38,Teek,2023-06-08,836,24.419170,83.076840
+SB-053,Rambali Kushwaha,Karma,0.37,Amla,2024-06-05,193,24.425402,83.058079
+SB-054,Shivnath Patel,Karma,1.6,Amla,2023-08-17,730,24.425630,83.064466
+SB-055,Kamla Kharwar,Karma,1.35,Amla,2024-08-12,756,24.437511,83.070042
+SB-056,Geeta Kushwaha,Karma,1.55,Amla,2024-08-27,800,24.425262,83.076024
+SB-057,Shivnath Bind,Karma,0.93,Melia Dubia ,2024-07-27,384,24.431316,83.058770
+SB-058,Basanti Patel,Karma,24.5,Mango,2024-07-17,681,24.431842,83.064561
+SB-059,Suresh Bind,Karma,0.39,,2023-06-21,172,24.431899,83.070232
+SB-060,Munni Chero,Karma,1.37,Melia dubia,2023-08-26,803,24.431527,83.076496

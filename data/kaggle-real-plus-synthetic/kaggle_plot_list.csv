@@ -1,0 +1,56 @@
+plot_id,farmer_name,village,district,plantation_type,program_year,area_ha,total_land_ha,species,species_count,planting_date,trees_planted,species_sum,kml_uploaded,contract_date
+id_1,farmer_b,Block P,District A,Fruit Tree,2023,1.619,2.023,Mango (Grafted Kesar),19,2-Oct-23,370,371,Yes,30-Oct-23
+id_2,farmer_c,Block P,District A,Fruit Tree,2023,12.141,2.023,Mango (Grafted Kesar),18,29-Jul-23,518,509,Yes,19-Jul-23
+id_3,farmer_d,Block P,District A,Fruit Tree,2023,2.023,2.833,Sitaphal (Golden),15,21-Oct-23,660,662,Yes,21-Oct-23
+id_4,farmer_e,Block P,District A,Fruit Tree,2023,1.619,3.642,Sitaphal (Golden),16,9-Oct-23,1100,1094,Yes,9-Oct-23
+id_5,farmer_f,Block P,District A,Fruit Tree,2023,1.619,2.833,Sitaphal (Golden),19,25-Oct-23,895,895,Yes,25-Oct-23
+id_6,farmer_g,Block P,District A,Fruit Tree,2023,1.619,2.428,Sitaphal (Golden),20,6-Oct-23,375,377,No,1-Oct-23
+id_7,farmer_h,Block P,District A,Fruit Tree,2023,2.023,2.428,Lemon (Sai Sharbati),19,16-Oct-23,738,738,Yes,11-Oct-23
+id_8,farmer_i,Block P,District A,Fruit Tree,2023,0.405,2.023,Sitaphal (Golden),19,17-Aug-23,1453,1453,Yes,12-Aug-23
+id_9,farmer_j,Block P,District A,Fruit Tree,2023,0.405,2.428,Sitaphal (Golden),18,1-Oct-23,397,397,Yes,26-Sep-23
+id_10,farmer_k,Block P,District A,Fruit Tree,2023,2.023,3.642,Sitaphal (Golden),18,1-Oct-23,396,396,Yes,26-Sep-23
+id_11,farmer_l,Block P,District A,Fruit Tree,2023,0.405,2.833,Lemon (Sai Sharbati),15,10-Oct-23,525,523,Yes,5-Oct-23
+id_12,farmer_m,Block P,District A,Fruit Tree,2023,0.405,3.237,Jamun,8,5-Aug-23,458,458,Yes,31-Jul-23
+id_13,farmer_n,Block P,District A,Fruit Tree,2023,2.023,3.642,Sitaphal (Golden),10,27-Jul-23,146,146,Yes,22-Jul-23
+id_14,farmer_o,Block P,District A,Fruit Tree,2023,0.405,3.237,Sitaphal (Golden),10,26-Aug-23,505,505,Yes,21-Aug-23
+id_15,farmer_p,Block P,District A,Fruit Tree,2023,0.809,3.642,Sitaphal (Golden),12,27-Jul-23,407,367,Yes,22-Jul-23
+id_16,farmer_q,Block Q,District A,Fruit Tree,2023,2.023,3.642,Sitaphal (Golden),9,17-Aug-23,543,543,Yes,12-Aug-23
+id_17,farmer_r,Block Q,District A,Fruit Tree,2023,1.214,3.642,Sitaphal (Native),10,10-Aug-23,418,418,Yes,5-Aug-23
+id_18,farmer_s,Block Q,District A,Fruit Tree,2023,0.405,2.833,Lemon (Sai Sharbati),13,5-Aug-23,370,370,Yes,31-Jul-23
+id_19,farmer_t,Block Q,District A,Fruit Tree,2023,1.619,2.428,Sitaphal (Golden),10,26-Jul-23,273,271,Yes,21-Jul-23
+id_20,farmer_u,Block Q,District A,Fruit Tree,2023,0.405,3.237,Sitaphal (Balanagar),10,11-Oct-23,630,625,Yes,6-Oct-23
+id_21,farmer_v,Block Q,District A,Bamboo,2023,3.237,2.023,Bamboo,9,9-Oct-23,700,736,Yes,4-Oct-23
+id_22,farmer_w,Block Q,District A,Bamboo,2023,1.619,3.642,Bamboo,9,31-Aug-23,350,380,Yes,26-Aug-23
+id_23,farmer_x,Block Q,District A,Bamboo,2023,1.619,2.833,Bamboo,9,9-Sep-23,572,542,Yes,4-Sep-23
+id_24,farmer_y,Block R,District B,Bamboo,2023,2.023,2.428,Bamboo,9,25-Aug-23,1200,1165,Yes,20-Aug-23
+id_25,farmer_z,Block R,District B,Bamboo,2023,2.023,3.237,Bamboo,9,30-May-23,1600,1571,Yes,25-May-23
+id_26,farmer_{,Block R,District B,Bamboo,2023,1.214,4.047,Bamboo,9,31-Oct-23,700,681,Yes,26-Oct-23
+id_27,farmer_|,Block R,District B,Bamboo,2023,0.405,3.237,Bamboo,9,28-Sep-23,483,466,Yes,23-Sep-23
+id_28,farmer_},Block R,District B,Bamboo,2022,1.214,4.047,Bamboo,9,9-Apr-23,500,678,Yes,4-Apr-23
+id_29,farmer_~,Block R,District B,Bamboo,2021,0.809,3.642,Bamboo,9,NA,700,680,Yes,6-Dec-23
+id_30,farmer_,Block R,District B,Bamboo,2021,2.023,3.237,Bamboo,1,NA,370,370,Yes,8-May-23
+id_31,farmer_,Block R,District B,Bamboo,2021,1.214,4.047,Bamboo,1,8-Nov-23,370,370,Yes,5-Nov-23
+id_32,farmer_,Block R,District B,Bamboo,2023,2.023,2.428,Bamboo,9,17-Jul-23,800,766,Yes,14-Jul-23
+id_33,farmer_,Block R,District B,Bamboo,2023,0.809,3.642,Bamboo,1,8-Nov-23,920,920,Yes,5-Nov-23
+id_34,farmer_,Block R,District B,Bamboo,2023,0.405,3.237,Bamboo,1,8-Nov-23,550,550,Yes,5-Nov-23
+id_35,farmer_,Block R,District B,Bamboo,2022,0.405,2.833,Bamboo,1,27-Aug-23,2220,2220,Yes,24-Aug-23
+id_36,farmer_,Block R,District B,Bamboo,2022,1.214,2.428,Bamboo,9,18-Jul-23,800,766,Yes,15-Jul-23
+id_37,farmer_,Block R,District B,Bamboo,2022,1.619,3.642,Bamboo,1,13-Aug-23,2950,2950,Yes,10-Aug-23
+id_38,farmer_,Block R,District B,Bamboo,2022,0.405,2.023,Bamboo,1,9-Feb-23,370,370,Yes,6-Feb-23
+id_39,farmer_,Block R,District B,Bamboo,2022,0.809,2.833,Bamboo,1,9-Feb-23,507,481,Yes,6-Feb-23
+id_40,farmer_,Block R,District B,Bamboo,2022,1.619,3.642,Bamboo,9,9-Jun-23,400,386,Yes,6-Jun-23
+id_41,farmer_,Block R,District B,Bamboo,2023,0.405,4.047,Bamboo,1,24-Jul-23,600,600,Yes,21-Jul-23
+id_42,farmer_,Block R,District B,Bamboo,2023,1.619,2.023,Bamboo,1,30-Aug-23,370,370,Yes,27-Aug-23
+id_43,farmer_,Block R,District B,Bamboo,2023,0.809,3.237,Bamboo,1,9-Mar-23,844,592,Yes,6-Mar-23
+id_44,farmer_,Block R,District B,Bamboo,2023,1.214,3.237,Bamboo,1,9-May-23,544,481,Yes,6-May-23
+id_45,farmer_,Block R,District B,Bamboo,2023,1.619,4.047,Bamboo,1,9-Mar-23,607,350,Yes,6-Mar-23
+id_46,farmer_,Block R,District B,Bamboo,2023,1.214,2.833,Bamboo,1,8-Dec-23,1110,1110,Yes,5-Dec-23
+id_47,farmer_,Block R,District B,Bamboo,2023,2.023,3.237,Bamboo,1,27-Aug-23,555,555,Yes,24-Aug-23
+id_48,farmer_,Block R,District B,Bamboo,2023,1.619,3.642,Bamboo,1,25-Aug-23,647,647,Yes,22-Aug-23
+id_49,farmer_,Block R,District B,Bamboo,2023,4.856,3.237,Bamboo,9,24-Aug-23,420,401,Yes,21-Aug-23
+id_50,farmer_,Block R,District B,Bamboo,2023,2.023,3.642,Bamboo,8,9-Sep-23,415,389,Yes,6-Sep-23
+id_51,farmer_,Block R,District B,Bamboo,2023,0.405,3.642,Bamboo,9,9-Feb-23,621,588,Yes,6-Feb-23
+id_52,farmer_,Block S,District B,Bamboo,2023,1.619,3.642,Bamboo,9,30-Sep-23,178,166,Yes,27-Sep-23
+id_53,farmer_,Block S,District B,Bamboo,2023,1.619,3.237,Bamboo,1,9-Oct-23,907,907,Yes,6-Oct-23
+id_54,farmer_,Block S,District B,Bamboo,2023,1.619,2.428,Bamboo,1,18-Sep-23,514,514,Yes,15-Sep-23
+id_55,farmer_,Block S,District B,Bamboo,2023,0.809,2.833,Bamboo,1,9-Oct-23,342,342,Yes,6-Oct-23

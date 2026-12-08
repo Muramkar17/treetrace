@@ -1,0 +1,13 @@
+{
+  "name": "treetrace",
+  "version": "1.0.0",
+  "description": "TreeTrace - Plot & Survival QC for ARR (tree planting) carbon projects",
+  "private": true,
+  "scripts": {
+    "demo": "node scripts/run_demo.js"
+  },
+  "devDependencies": {
+    "@turf/turf": "6.5.0"
+  },
+  "license": "MIT"
+}

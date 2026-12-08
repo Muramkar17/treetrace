@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TreeTrace</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work tool for a field-data team before a carbon audit: plain, exact, calm
+   IDEA a forest survey plate: plot boundaries drawn like a revenue map, flags marked in the margin like a checker's red pen
+   PICTURE the project's own plot map, every polygon coloured by its worst flag, beside the readiness score
+   COLOUR forest green band, land-paper ground, contour ink; red pen for high, amber for check, leaf green for clean
+   TYPE Overpass 800 for figures and titles, Overpass for text
+   LAYOUT laptop: green band with title, inputs and score; then map beside problem tally; then flags table; then survival; phone: stacked in that order */
+:root{color-scheme:light dark;--bg:light-dark(#f5f6f2,#111613);--ink:light-dark(#1c2a24,#e4ebe6);--mute:light-dark(#5f6d66,#9aa9a1);--card:light-dark(#ffffff,#19201c);--line:light-dark(#e2e5de,#2a332e);--soft:light-dark(#eef1ec,#202824);--acc:light-dark(#2f5d46,#7fb08f);--accink:light-dark(#ffffff,#0f1a14);--leaf:light-dark(#1f8a70,#4fb39b);--hi:light-dark(#c2412b,#e8674c);--md:light-dark(#d69e1a,#d9a63a);--lo:light-dark(#8494a1,#93a3b0);--soil:light-dark(#9a6a45,#c99a72)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Overpass,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-weight:800;letter-spacing:-.015em;line-height:1.1;margin:0}
+h1{font-size:clamp(30px,3.6vw,40px)}
+h2{font-size:21px;margin-bottom:4px}
+h3{font-size:16px;margin-bottom:6px}
+p{margin:.3em 0}
+.band{padding-block:20px;padding-inline:max(4vw,16px)}
+.wrap{max-width:1200px;margin:0 auto}
+.top{background:var(--card);border-bottom:1px solid var(--line);padding-block:28px}
+.top .grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(20px,3.5vw,44px);align-items:stretch}
+.lede{color:var(--mute);max-width:62ch;margin-top:8px}
+.drops{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:18px}
+.drop{position:relative;border:1.5px dashed var(--line);border-radius:10px;padding:12px;min-height:100px;cursor:pointer;background:var(--bg);transition:border-color .15s}
+.drop:hover,.drop.over{border-color:var(--acc)}
+.drop:focus-within{outline:3px solid color-mix(in srgb,var(--acc) 40%,transparent);outline-offset:2px}
+.drop input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.drop b{display:block;font-size:15px}
+.drop small{display:block;color:var(--mute);font-size:13px;line-height:1.35;margin-top:2px}
+.drop .fn{margin-top:6px;font-size:13px;color:var(--acc);font-weight:600;overflow-wrap:anywhere}
+.drop.has{border-style:solid;border-color:color-mix(in srgb,var(--acc) 55%,var(--line))}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center}
+button{font:600 15px Overpass,system-ui,sans-serif;min-height:42px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--mute)}
+button.pri{background:var(--acc);color:var(--accink);border-color:var(--acc)}
+button:focus-visible{outline:3px solid color-mix(in srgb,var(--acc) 45%,transparent);outline-offset:2px}
+button:disabled{opacity:.5;cursor:default}
+.note{font-size:13px;color:var(--mute);margin-top:10px}
+.score{background:var(--soft);border-radius:12px;padding:20px 22px;display:flex;flex-direction:column}
+.score .lbl{font-size:14px;color:var(--mute)}
+.score .big{font-size:clamp(56px,7vw,80px);color:var(--acc);margin-top:4px}
+.score .big small{font-size:.38em;font-weight:600;margin-left:3px}
+.seg{display:flex;gap:2px;height:14px;margin:12px 0 6px}
+.seg i{display:block;height:100%;min-width:3px;transition:flex-grow .6s}
+.seg i:first-child{border-radius:4px 0 0 4px}.seg i:last-child{border-radius:0 4px 4px 0}.seg i:only-child{border-radius:4px}
+.seglg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mute);margin-bottom:14px}
+.seglg span{white-space:nowrap}.seglg b{color:var(--ink);font-weight:700}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:0}
+.tgrp{font-size:13px;color:var(--mute);font-weight:600;margin:12px 0 2px}.tgrp:first-child{margin-top:0}
+.db{position:relative;min-height:60px}.db>svg{display:block;width:100%}
+.dbsum{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:12px;margin-bottom:14px}
+.dbsum div{border-top:1px solid var(--line);padding-top:6px}.dbsum b{display:block;font-size:20px;font-weight:800;white-space:nowrap}.dbsum span{font-size:13px;color:var(--mute)}
+.thr{position:relative;height:18px;font-size:12px;color:var(--mute);margin-left:calc(8.5em + 12px);margin-right:calc(3.4em + 4.6em + 24px)}
+.thr span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.row.srow{grid-template-columns:minmax(0,8.5em) minmax(0,1fr) 3.4em 4.6em}
+.srow small{color:var(--mute);font-size:13px;text-align:right;white-space:nowrap}
+#tip{position:fixed;z-index:20;pointer-events:none;background:var(--ink);color:var(--card);font-size:13px;line-height:1.4;padding:6px 9px;border-radius:6px;max-width:260px;opacity:0;transition:opacity .1s}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px}
+.kpis div{border-top:1px solid var(--line);padding-top:8px}
+.kpis b{display:block;font-size:20px;font-weight:800;white-space:nowrap}
+.kpis span{font-size:13px;color:var(--mute)}
+.sev{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:16px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:600;white-space:nowrap}
+.pill::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.p-high{background:color-mix(in srgb,var(--hi) 13%,var(--card));color:var(--hi)}.p-med{background:color-mix(in srgb,var(--md) 16%,var(--card));color:light-dark(#8a6414,var(--md))}.p-low{background:color-mix(in srgb,var(--lo) 16%,var(--card));color:light-dark(#566673,var(--lo))}
+.two{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:20px;align-items:start}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px}
+.sub{color:var(--mute);font-size:14px;margin:0 0 12px}
+.fig{position:relative;min-height:500px;overflow:hidden;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.zoom{position:absolute;right:10px;top:10px;z-index:2;display:flex;gap:6px}
+.zoom button{min-height:34px;min-width:34px;padding:0 10px}
+.mapcol{position:sticky;top:12px}
+#svg{touch-action:none;cursor:grab}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig svg [data-id]{cursor:pointer;stroke-width:1.2;transition:opacity .15s}
+.fig svg [data-id]:hover{opacity:.7}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mute);margin-top:10px}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.rows{display:grid;gap:2px}
+.row{display:grid;grid-template-columns:minmax(0,12em) minmax(0,1fr) 3em;gap:12px;align-items:center;font-size:14.5px;background:none;border:0;border-radius:6px;padding:4px 6px;margin:0 -6px;text-align:left;min-height:32px;line-height:1.25;cursor:pointer;color:inherit;font-weight:400}
+button.row:hover{background:var(--soft)}
+.row .bar{height:6px;border-radius:3px;background:var(--soft);overflow:hidden}
+.row .bar i{display:block;height:100%;border-radius:3px}
+.row b{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px;align-items:center}
+.chip{min-height:34px;padding:0 12px;border-radius:999px;font-size:14px;font-weight:500}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.chips .sep{width:1px;height:22px;background:var(--line);margin:0 6px}
+input[type=search],input[type=number],select{font:16px Overpass,system-ui,sans-serif;min-height:40px;padding:4px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+input[type=search]{width:min(100%,24em)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th{text-align:left;font-size:13px;color:var(--mute);font-weight:600;border-bottom:1px solid var(--line);padding:8px;background:var(--soft)}
+td{border-bottom:1px solid var(--line);padding:9px 8px;vertical-align:top}
+tbody tr:hover td{background:color-mix(in srgb,var(--soft) 60%,transparent)}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.fix{color:var(--mute);font-size:14px}
+.three{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 36px}.three>:last-child{grid-column:1/-1}
+.ai .out{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:16px 18px;min-height:110px;margin-top:14px;font-size:15.5px;max-width:84ch}
+.muted{color:var(--mute);font-size:14px}
+details{margin-top:18px;border-top:1px solid var(--line);padding-top:10px}
+summary{cursor:pointer;font-weight:600;min-height:32px;color:var(--mute)}
+.set{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:10px 24px;margin-top:10px}
+.set label{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px}
+.set input{width:6em}
+.err{color:var(--hi);font-weight:600}
+footer{font-size:13px;color:var(--mute)}
+@media(max-width:900px){.top .grid,.two{grid-template-columns:minmax(0,1fr)}.mapcol{position:static}.three{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.drops{grid-template-columns:minmax(0,1fr)}.drop{min-height:0}.fig{min-height:340px}.panel{padding:16px}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:2px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mute);text-align:left;flex:none}.row{grid-template-columns:minmax(0,8em) minmax(0,1fr) 3em}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.fbar{margin-top:10px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;background:var(--ink);color:var(--card);padding:10px 16px;border-radius:10px;margin-bottom:14px;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+.fbar[hidden]{display:none}.fbar b{font-weight:800}.fbar .muted{color:inherit;opacity:.75}
+.fbar button{min-height:34px;margin-left:auto;background:var(--card);color:var(--ink);border-color:var(--card)}
+.setp{margin:0}.setp summary{cursor:pointer;font-weight:700}.setp summary span{font-weight:500;color:var(--mute)}
+.kset{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:12px;margin-top:12px}
+.kcard{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--bg)}.kcard b{display:block;font-size:15px}.kcard p{margin:2px 0 10px;font-size:13px;color:var(--mute);line-height:1.35}
+.step{display:flex;align-items:center;gap:8px}.step button{min-width:44px;font-size:20px;padding:0}.step output{min-width:5.5em;text-align:center;font-size:22px;font-weight:800}
+.more-set{margin-top:14px}.more-set summary{cursor:pointer;font-size:14px;color:var(--mute)}
+.set label{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px}
+.set .sl{display:grid;grid-template-columns:minmax(0,1fr) 5em;gap:4px 10px;align-items:center;font-size:14px}
+.set .sl span{grid-column:1/-1}.set .sl input[type=range]{width:100%;accent-color:var(--acc)}.set .sl input[type=number]{width:5em}
+button.row.srow{cursor:pointer}.row.on{outline:2px solid var(--ink);outline-offset:2px;border-radius:6px}
+#hot tbody tr,#dbt tbody tr[data-id]{cursor:pointer}#hot tbody tr:hover,#dbt tbody tr[data-id]:hover{background:var(--soft)}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(440px,100vw);z-index:30;background:var(--card);border-left:1px solid var(--line);box-shadow:-8px 0 30px rgba(0,0,0,.2);overflow:auto;padding:18px 20px 30px}
+.drawer[hidden]{display:none}.drawer .dh{display:flex;align-items:center;gap:10px;justify-content:space-between}.drawer h2{margin:0}
+.drawer h3{margin:18px 0 6px;font-size:15px}.drawer dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0;font-size:14px}.drawer dt{color:var(--mute)}.drawer dd{margin:0;overflow-wrap:anywhere}
+.drawer table{font-size:13px;width:100%}.drawer .fl{border-top:1px solid var(--line);padding:8px 0;font-size:14px}.drawer .fl p{margin:3px 0 0;color:var(--mute)}
+.drawer svg{width:100%;height:190px;background:var(--bg);border:1px solid var(--line);border-radius:8px;display:block}
+.ask{display:flex;gap:8px;flex-wrap:wrap}.ask input{flex:1 1 18em;min-height:42px;font:inherit;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+
+.shell{display:flex;min-height:100vh}
+.side{width:220px;flex:none;background:var(--acc);color:var(--accink);padding:22px 12px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh;z-index:20}
+.brand{font-weight:800;font-size:18px;line-height:1.2;padding:0 12px 18px}
+.nvs{display:flex;flex-direction:column;gap:2px}
+.nv{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:8px;min-height:42px;padding:0 12px;border-radius:8px;font-weight:600;font-size:15px;cursor:pointer;color:color-mix(in srgb,var(--accink) 78%,transparent)}
+.nv:hover{background:color-mix(in srgb,var(--accink) 10%,transparent)}
+.nv[aria-current=true]{background:color-mix(in srgb,var(--accink) 16%,transparent);color:var(--accink)}
+.nv:focus-visible{outline:2px solid var(--accink);outline-offset:-2px}
+.nv .n{margin-left:auto;font-size:12px;font-weight:700;background:color-mix(in srgb,var(--accink) 18%,transparent);border-radius:999px;padding:1px 8px}
+.sidenote{margin-top:auto;padding:12px;font-size:12.5px;line-height:1.4;color:color-mix(in srgb,var(--accink) 75%,transparent);border-top:1px solid color-mix(in srgb,var(--accink) 20%,transparent)}
+.main{flex:1 1 auto;min-width:0}
+.mhead{background:var(--card);border-bottom:1px solid var(--line);padding:18px max(3vw,16px) 12px}
+.mh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}
+.mhead .note{margin:6px 0 0}
+.main .band{padding-inline:max(3vw,16px)}
+.score{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);gap:8px 32px;background:var(--card)!important;border:1px solid var(--line)}
+.score>.lbl,.score>.big,.score>.seg,.score>.seglg{grid-column:1}
+.score>.kpis{grid-column:2;grid-row:1/span 4;grid-template-columns:repeat(4,minmax(0,1fr));align-self:center}
+.score>.sev{grid-column:2;padding-top:0}
+[data-view][hidden]{display:none!important}
+@media(max-width:860px){.shell{display:block}.side{position:sticky;top:0;width:auto;height:auto;flex-direction:row;align-items:center;padding:8px 12px;overflow-x:auto}.brand{display:none}.nvs{flex-direction:row}.nv{min-height:40px;white-space:nowrap}.sidenote{display:none}.score{grid-template-columns:minmax(0,1fr)}.score>.kpis{grid-column:1;grid-row:auto;grid-template-columns:repeat(2,minmax(0,1fr))}.score>.sev{grid-column:1}}
+.stb{all:unset;box-sizing:border-box;cursor:pointer;border-radius:999px;padding:3px 10px;white-space:nowrap;min-height:30px;display:inline-flex;align-items:center;gap:4px}
+.stb:hover{background:var(--soft)}
+.stb[aria-pressed=true]{background:var(--ink);color:var(--card)}.stb[aria-pressed=true] b{color:inherit}
+.stb:focus-visible{outline:2px solid var(--acc)}
+#stl-x{min-height:36px}
+
+.qm{position:fixed;inset:0;z-index:60;background:color-mix(in srgb,#0d1511 46%,transparent);display:grid;place-items:center;padding:16px;animation:qfade .16s ease-out}
+.qm[hidden]{display:none}
+.qbox{background:var(--card);color:var(--ink);border-radius:16px;width:min(640px,100%);max-height:min(88vh,820px);display:flex;flex-direction:column;box-shadow:0 24px 60px rgba(0,0,0,.28);animation:qup .2s ease-out}
+.qhead{display:flex;gap:14px;align-items:flex-start;padding:22px 24px 14px;border-bottom:1px solid var(--line)}
+.qhead h2{font-size:21px;margin:0}
+.qbadge{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--acc) 14%,var(--card));color:var(--acc)}
+.qlist{overflow-y:auto;padding:8px 24px;display:flex;flex-direction:column}
+.qi{padding:14px 0;border-bottom:1px solid var(--line);display:grid;gap:6px}
+.qi:last-child{border-bottom:0}
+.qi .qq{font-weight:700;font-size:15.5px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.qi .qtag{font-size:11.5px;font-weight:600;color:var(--mute);background:var(--soft);border-radius:999px;padding:1px 8px}
+.qi .qw{font-size:13.5px;color:var(--mute)}
+.qi select{width:100%;max-width:360px}
+.qi .qex{font-size:13px;color:var(--mute);overflow-wrap:anywhere}.qi .qex b{color:var(--ink);font-weight:600}
+.qseg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;width:max-content}
+.qseg button{border:0;border-radius:0;min-height:40px;padding:0 18px;background:var(--card)}
+.qseg button+button{border-left:1px solid var(--line)}
+.qseg button[aria-pressed=true]{background:var(--acc);color:var(--accink)}
+.qfoot{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:14px 24px 18px;border-top:1px solid var(--line)}
+.qrem{font-size:13px;color:var(--mute);display:flex;gap:6px;align-items:center}
+.lnk{border:0;background:none;color:var(--acc);text-decoration:underline;text-underline-offset:3px;padding:0 6px}
+@keyframes qfade{from{opacity:0}}@keyframes qup{from{transform:translateY(10px);opacity:0}}
+@media(max-width:600px){.qfoot>span{display:none}.qfoot button{flex:1 1 auto}}
+</style>
+</head>
+<body>
+<div class="shell">
+<nav class="side" aria-label="Sections">
+ <div class="brand">TreeTrace<small style="display:block;font-size:13px;font-weight:600;opacity:.75;margin-top:3px">Plot &amp; Survival QC</small></div>
+ <div class="nvs"><button type="button" class="nv" data-go="overview">Overview</button><button type="button" class="nv" data-go="files">Files</button><button type="button" class="nv" data-go="flags">Flagged list</button><button type="button" class="nv" data-go="area">Area check</button><button type="button" class="nv" data-go="survival">Survival</button><button type="button" class="nv" data-go="agent">Action list</button></div>
+ <p class="sidenote" id="side-files">No files loaded</p>
+</nav>
+<div class="main">
+<header class="mhead"><div class="wrap"><div class="mh"><h1 id="vt">Overview</h1><div class="acts" style="margin:0"><button type="button" id="b-gofiles">Upload files</button><button class="pri" id="b-run2" type="button">Run checks</button></div></div><p class="note" id="status">Loading…</p></div></header>
+<section style="position:sticky;top:0;z-index:15;padding:0">
+ <div class="wrap"><div class="fbar" id="fbar" hidden><span>Showing only: <b id="fbar-t"></b></span><span class="muted" id="fbar-n"></span><button type="button" id="fbar-x">✕ Clear filter</button></div></div>
+</section>
+<section class="band" style="padding-top:6px;padding-bottom:0">
+ <div class="wrap" hidden><details class="panel setp" id="setp"><summary>Settings <span id="set-sum"></span></summary>
+  <p class="muted" style="margin:8px 0 0">Change a number with − and +. Results update straight away.</p>
+  <div class="kset" id="settings"></div>
+  <details class="more-set"><summary>More settings</summary><div class="set" id="settings2"></div></details>
+  <div class="acts" style="margin-top:12px"><button type="button" id="set-reset">Reset to default</button></div>
+ </details></div>
+</section>
+
+<section data-view="overview" class="band" style="padding-bottom:0"><div class="wrap"><div class="score" aria-live="polite">
+   <div class="lbl">Audit readiness: plots with no red flag</div>
+   <div class="big" id="k-ready">–<small>%</small></div>
+   <div class="seg" id="k-seg" role="img" aria-label="Plots by status"></div><div class="seglg" id="k-seglg"></div>
+   <div class="kpis" id="kpis"></div>
+   <div class="sev" id="sevs"></div>
+  </div>
+  <div class="panel" id="stl" hidden style="margin-top:16px"><div class="mh"><h2 id="stl-t">Plots</h2><button type="button" id="stl-x">✕ Close</button></div><p class="sub" id="stl-s"></p><div class="scroll"><table class="stack" id="stl-tb"><thead><tr><th>Plot</th><th>Farmer</th><th>Village</th><th>Species</th><th style="text-align:right">Area (ha)</th><th style="text-align:right">Survival</th><th>Problems</th></tr></thead><tbody></tbody></table></div></div>
+ </div></section>
+<section data-view="overview" class="band" style="padding-top:18px">
+ <div class="wrap two">
+  <div class="mapcol panel">
+   <h2 id="map-title">Plot map</h2>
+   <p class="sub">Each plot is coloured by its most serious flag. Click a plot to open its full details. Zoom with + / − or the mouse wheel; drag to move.</p>
+   <div class="fig" id="map"><div class="zoom"><button type="button" id="z-in" aria-label="Zoom in">+</button><button type="button" id="z-out" aria-label="Zoom out">−</button><button type="button" id="z-0">Reset</button></div><svg id="svg" role="img" aria-label="Map of plot boundaries coloured by QC status"></svg></div>
+   <div class="legend" id="maplg"></div>
+  </div>
+  <div class="panel">
+   <h2>What was found</h2>
+   <p class="sub">Number of flags per problem. Click one to show only those plots everywhere.</p>
+   <div class="rows" id="tally"></div>
+  </div>
+ </div>
+</section>
+
+
+<section data-view="files" class="band"><div class="wrap panel">
+ <h2>Your files</h2>
+ <p class="sub">Check your ARR project data before the audit. Add your plot list, boundary map and survival survey: every plot is matched across all three and anything that doesn't add up is flagged.</p>
+ <div class="drops">
+    <label class="drop" id="d-plots"><input type="file" id="f-plots" accept=".csv,.xlsx,.xls,.tsv"><b>1. Plot list</b><small>Excel / CSV: plot ID, farmer, village, area, species, planting date, trees</small><div class="fn"></div></label>
+    <label class="drop" id="d-kml"><input type="file" id="f-kml" accept=".kml,.kmz"><b>2. Boundary map</b><small>KML / KMZ with one polygon per plot</small><div class="fn"></div></label>
+    <label class="drop" id="d-survey"><input type="file" id="f-survey" accept=".csv,.xlsx,.xls,.tsv"><b>3. Survival survey</b><small>KoBo / Excel: plot ID, date, trees checked, trees alive</small><div class="fn"></div></label>
+   </div>
+   <div class="acts">
+    <button class="pri" id="b-run" type="button">Run checks</button>
+    <button id="b-sample" type="button">Load sample data</button>
+    <button id="b-clear" type="button">Clear</button>
+    <button id="b-cols" type="button" class="lnk" hidden>Review column choices</button>
+   </div>
+   
+</div></section>
+<section data-view="flags" class="band" style="padding-top:0">
+ <div class="wrap panel">
+  <h2>Flagged list</h2>
+  <div class="chips" id="chips"></div>
+  <input type="search" id="q" placeholder="Search plot, farmer or village" aria-label="Search flags">
+  <div class="scroll" style="margin-top:12px"><table class="stack" id="tbl"><thead><tr><th>Level</th><th>Plot</th><th>Farmer</th><th>Village</th><th>Problem</th><th>Detail</th><th>Fix</th></tr></thead><tbody></tbody></table></div>
+  <div class="acts more"><button id="b-more" type="button" hidden>Show more</button><button id="b-xlsx" type="button">Excel report download</button><button id="b-copy" type="button">Copy as CSV</button><span class="muted" id="dl-msg"></span></div>
+ </div>
+</section>
+
+<section data-view="area" class="band" style="padding-top:0">
+ <div class="wrap panel">
+  <h2 id="db-title">Declared area vs map area</h2>
+  <p class="sub">Plots where the area written in the plot list (on paper) and the area of the KML boundary (on map) do not match, biggest gap first. Click a row to open the plot.</p>
+  <div class="dbsum" id="db-sum"></div>
+  <div class="db scroll" id="db"><table class="stack" id="dbt"><thead><tr><th>Plot</th><th>Farmer</th><th>Village</th><th style="text-align:right">On paper</th><th style="text-align:right">On map</th><th style="text-align:right">Difference</th><th>Status</th></tr></thead><tbody></tbody></table><p class="muted" id="db-more" style="margin:8px 0 0"></p></div>
+ </div>
+</section>
+
+<section data-view="survival" class="band" style="padding-top:0">
+ <div class="wrap panel">
+  <h2 id="sv-title">Survival</h2>
+  <p class="sub" id="sv-sub"></p>
+  <div class="three">
+   <div><h3>By species <small class="muted">(click to filter)</small></h3><div class="rows" id="by-sp"></div></div>
+   <div><h3>By village <small class="muted">(click to filter)</small></h3><div class="rows" id="by-vi"></div></div>
+   <div><h3>Hotspots</h3><p class="muted" style="margin:0 0 8px">Village and species pairs below the survival threshold (2+ plots)</p><div class="scroll"><table id="hot"><thead><tr><th>Village</th><th>Species</th><th style="text-align:right">Plots</th><th style="text-align:right">Survival</th><th style="text-align:right">Replant</th></tr></thead><tbody></tbody></table></div></div>
+  </div>
+ </div>
+</section>
+
+<section data-view="agent" class="band ai" style="padding-top:0">
+ <div class="wrap panel">
+  <h2>QC agent: action list for the field team</h2>
+  <p class="sub">The agent reads the flags and says what to fix first, which village needs which field visit, and what a VVB is likely to raise. Only a summary of the flags is sent to Claude, never your files.</p>
+  <div class="acts"><button class="pri" id="b-ai" type="button">Write action list</button><select id="ai-lang" aria-label="Language" hidden><option value="English">English</option></select><span class="muted" id="ai-msg"></span></div>
+  <div class="out" id="ai-out">Press the button: the agent ranks the top problems and writes the work for each village.</div>
+  <h3 style="margin-top:26px">Ask the agent</h3>
+  <p class="muted" style="margin:0 0 8px">Ask anything about these results. The agent answers from the same summary (no files, no farmer names). If a filter is on, it knows that too.</p>
+  <div class="ask"><input type="text" id="ask-q" placeholder="e.g. Which villages are worst?" aria-label="Question for the agent"><button class="pri" id="b-ask" type="button">Ask</button></div>
+  <div class="chips" id="ask-ex" style="margin-top:8px"></div>
+  <div class="out" id="ask-out" hidden></div>
+ </div>
+</section>
+
+<footer class="band" style="padding-top:4px;padding-bottom:32px"><div class="wrap">Files are checked inside your browser and are not uploaded anywhere. The sample data is made up, not real farmers. TreeTrace v1 demo.</div></footer>
+</div>
+</div>
+<div class="qm" id="qm" hidden><div class="qbox" role="dialog" aria-modal="true" aria-labelledby="qm-t">
+ <div class="qhead"><span class="qbadge" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg></span><div><h2 id="qm-t">Quick check before we run</h2><p class="sub" id="qm-s" style="margin:2px 0 0"></p></div></div>
+ <div class="qlist" id="qm-list"></div>
+ <div class="qfoot"><label class="qrem"><input type="checkbox" id="qm-rem" checked> Remember for files with these columns</label><span style="flex:1"></span><button type="button" id="qm-skip">Skip, use best guess</button><button type="button" class="pri" id="qm-ok">Run checks</button></div>
+</div></div>
+<aside class="drawer" id="detail" hidden aria-label="Plot details"><div class="dh"><h2 id="dt-title">Plot</h2><button type="button" id="dt-x" aria-label="Close plot details">✕ Close</button></div><div id="dt-body"></div></aside>
+
+
+
+<script src="turf.min.js"></script>
+<script src="xlsx.full.min.js"></script>
+<script src="jszip.min.js"></script>
+<script src="qc.js"></script>
+<script src="sample.js"></script>
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const fmt = n => n == null || !isFinite(n) ? '–' : Number(n).toLocaleString('en-IN');
+const data = { plots: null, kml: null, survey: null, names: {} };
+let res = null, view = { cat: 'All', sev: 'All', q: '', plot: '', check: '', limit: 60 };
+const settings = Object.assign({}, QC.DEFAULTS);
+const KEYSET = [['survivalMin', 'Survival target', 'Plots with fewer trees alive than this get flagged.', '%', 5, 50, 100], ['areaTolPct', 'Allowed area difference', 'Paper area vs map area. A bigger gap than this gets flagged.', '%', 5, 5, 60], ['maxTreesPerHa', 'Max trees per hectare', 'More trees than this on a plot usually means a wrong count or area.', '', 250, 500, 6000]];
+const SET2 = [['survivalCritical', 'Red flag if survival below (%)'], ['areaTolHa', 'Ignore area gaps smaller than (ha)'], ['maxPlotHa', 'Plot bigger than (ha) is unusual'], ['surveyMaxMonths', 'Survey older than (months) is too old'], ['overlapMinM2', 'Ignore overlaps smaller than (m²)'], ['gpsTolM', 'List GPS may be outside plot by (m)'], ['surveyGpsTolM', 'Survey GPS may be away from plot by (m)']];
+const unitOf = k => (KEYSET.find(x => x[0] === k) || [])[3] || '';
+$('#settings').innerHTML = KEYSET.map(([k, t, d, u]) => `<div class="kcard"><b>${t}</b><p>${d}</p><div class="step"><button type="button" data-k="${k}" data-d="-1" aria-label="Lower ${t}">−</button><output id="o-${k}"></output><button type="button" data-k="${k}" data-d="1" aria-label="Raise ${t}">+</button></div></div>`).join('');
+$('#settings2').innerHTML = SET2.map(([k, l]) => `<label for="s-${k}">${l}<input type="number" id="s-${k}" min="0" step="any" value="${settings[k]}"></label>`).join('');
+const setSum = () => { KEYSET.forEach(([k]) => { $('#o-' + k).textContent = fmt(settings[k]) + unitOf(k); }); $('#set-sum').textContent = `· survival target ${settings.survivalMin}% · area difference ${settings.areaTolPct}% · max ${fmt(settings.maxTreesPerHa)} trees/ha`; };
+let setTimer = null;
+const rerun = () => { setSum(); clearTimeout(setTimer); setTimer = setTimeout(() => { if (res && (data.plots || data.kml)) runQC(false, true); }, 150); };
+$('#settings').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (!b) return; const [k, , , , st, mn, mx] = KEYSET.find(x => x[0] === b.dataset.k); settings[k] = Math.min(mx, Math.max(mn, settings[k] + st * +b.dataset.d)); rerun(); });
+SET2.forEach(([k]) => $('#s-' + k).addEventListener('change', e => { const v = parseFloat(e.target.value); if (isFinite(v) && v >= 0) { settings[k] = v; rerun(); } else e.target.value = settings[k]; }));
+$('#set-reset').addEventListener('click', () => { Object.assign(settings, QC.DEFAULTS); SET2.forEach(([k]) => { $('#s-' + k).value = settings[k]; }); rerun(); });
+setSum();
+
+const status = (t, err) => { const s = $('#status'); s.textContent = t; s.className = err ? 'note err' : 'note'; };
+
+function readTable(file) {
+  return file.arrayBuffer().then(buf => {
+    const wb = /\.(csv|tsv)$/i.test(file.name) ? XLSX.read(new TextDecoder().decode(buf), { type: 'string', raw: true }) : XLSX.read(buf, { type: 'array', cellDates: true });
+    return XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: '', raw: false, dateNF: 'yyyy-mm-dd' });
+  });
+}
+async function readKml(file) {
+  if (/\.kmz$/i.test(file.name)) { const z = await JSZip.loadAsync(await file.arrayBuffer()); const k = Object.keys(z.files).find(n => /\.kml$/i.test(n)); if (!k) throw new Error('No .kml inside KMZ'); return QC.parseKML(await z.files[k].async('string')); }
+  return QC.parseKML(await file.text());
+}
+function setFile(which, name) { const d = $('#d-' + which); d.classList.toggle('has', !!name); d.querySelector('.fn').textContent = name || ''; }
+async function load(which, file) {
+  try {
+    status('Reading ' + file.name + '…'); if (which !== 'kml') { colChoice = {}; $('#b-cols').hidden = true; }
+    data[which] = which === 'kml' ? await readKml(file) : await readTable(file);
+    data.names[which] = file.name; setFile(which, `${file.name} · ${which === 'kml' ? data.kml.filter(p => p.polys.length).length + ' polygons' : data[which].length + ' rows'}`);
+    status(file.name + ' ready. Press "Run checks".');
+  } catch (e) { data[which] = null; setFile(which, ''); status('Could not read ' + file.name + ': ' + e.message, true); }
+}
+['plots', 'kml', 'survey'].forEach(w => {
+  const inp = $('#f-' + w), d = $('#d-' + w);
+  inp.addEventListener('change', () => { if (inp.files[0]) load(w, inp.files[0]); });
+  d.addEventListener('dragover', e => { e.preventDefault(); d.classList.add('over'); });
+  d.addEventListener('dragleave', () => d.classList.remove('over'));
+  d.addEventListener('drop', e => { e.preventDefault(); d.classList.remove('over'); if (e.dataTransfer.files[0]) load(w, e.dataTransfer.files[0]); });
+});
+
+function loadSample() {
+  const S = window.SAMPLE;
+  const tbl = t => { const wb = XLSX.read(t, { type: 'string', raw: true }); return XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: '', raw: false }); };
+  data.plots = tbl(S.plots); data.survey = tbl(S.survey); data.kml = QC.parseKML(S.kml);
+  data.names = { plots: 'sample_plot_list.csv', kml: 'sample_boundaries.kml', survey: 'sample_survival_survey.csv' };
+  setFile('plots', `sample_plot_list.csv · ${data.plots.length} rows`); setFile('kml', `sample_boundaries.kml · ${data.kml.length} polygons`); setFile('survey', `sample_survival_survey.csv · ${data.survey.length} rows`);
+}
+function runQC(sampleNote, keep) {
+  if (!data.plots && !data.kml) { status('Add at least a plot list or a boundary map.', true); return; }
+  if (!keep && !sampleNote && !qmAsked) { const qs = QC.reviewColumns({ plots: data.plots || [], survey: data.survey || [] }); const saved = qmLoad(qs); if (qs.length && !saved) { openQM(qs, () => runQC(sampleNote, keep)); return; } if (saved) { colChoice = saved; $('#b-cols').hidden = false; } }
+  qmAsked = false;
+  try {
+    res = QC.run({ plots: data.plots || [], kml: data.kml || [], survey: data.survey || [] }, Object.assign({}, settings, colChoice));
+    if (!keep) { view = { cat: 'All', sev: 'All', q: '', plot: '', check: '', limit: 60 }; $('#q').value = ''; focus = null; closeDetail(); }
+    render(); if (keep && openId) openDetail(openId);
+    if (!keep && typeof showView === 'function' && curView === 'files') showView('overview');
+    const miss = res.columns.missingPlotCols.filter(c => data.plots);
+    status((sampleNote ? 'Sample data (made-up) loaded and checked. ' : 'Checked. ') + `${res.flags.length} flags.` + (res.fromKml ? ' No plot list given: plot details read from the KML.' : '') + (miss.length && data.plots ? ` Columns not found: ${miss.join(', ')}.` : '') + (data.plots && res.columns.units && /acre/.test(res.columns.units.area) ? ' Area column is in acres: converted to ha.' : ''));
+  } catch (e) { status('Check failed: ' + e.message, true); console.error(e); }
+}
+$('#b-run').addEventListener('click', () => runQC(false));
+$('#b-sample').addEventListener('click', () => { colChoice = {}; $('#b-cols').hidden = true; loadSample(); runQC(true); });
+
+// ---- "quick check" popup: asks only about columns the auto-detect is unsure of ----
+var colChoice = {}, qmAsked = false, qmQs = [], qmAns = {}, qmDone = null;
+const qmSig = qs => [...new Set(qs.map(q => q.kind))].map(k => k + ':' + Object.keys((data[k] || [])[0] || {}).join('|')).join('#');
+function qmLoad(qs) { if (!qs.length) return null; try { const v = JSON.parse(localStorage.getItem('tt-cols:' + qmSig(qs)) || 'null'); return v; } catch (e) { return null; } }
+function qmSave(qs, v) { try { localStorage.setItem('tt-cols:' + qmSig(qs), JSON.stringify(v)); } catch (e) { } }
+const NOTIN = '__none__';
+function exLine(q, h) { const v = (q.samples && q.samples[h]) || []; return h && h !== NOTIN ? (v.length ? `Examples from this column: <b>${v.map(esc).join('</b>, <b>')}</b>` : 'This column is empty in the first rows.') : 'The check that needs this will be skipped.'; }
+function openQM(qs, done) {
+  qmQs = qs; qmDone = done; qmAns = {};
+  const files = [...new Set(qs.map(q => q.kind === 'plots' ? 'plot list' : 'survival survey'))].join(' and ');
+  $('#qm-s').textContent = `TreeTrace read your ${files} but wasn't sure about ${qs.length === 1 ? 'one thing' : qs.length + ' things'}. Pick the right column (TreeTrace's best guess is already selected) and press Run checks.`;
+  $('#qm-list').innerHTML = qs.map((q, i) => {
+    const tag = `<span class="qtag">${q.kind === 'plots' ? 'Plot list' : 'Survival survey'}${q.reason === 'two columns look right' ? ' · two columns look right' : q.reason === 'unit unclear' ? ' · unit' : ''}</span>`;
+    if (q.field === 'area_unit') { qmAns[i] = 'ha'; return `<div class="qi"><div class="qq">${esc(q.question)} ${tag}</div><div class="qw">${esc(q.why)}</div><div class="qseg" role="group" aria-label="Area unit"><button type="button" data-qi="${i}" data-u="ha" aria-pressed="true">Hectares</button><button type="button" data-qi="${i}" data-u="acre" aria-pressed="false">Acres</button></div></div>`; }
+    const g = q.guess || NOTIN; qmAns[i] = g;
+    const opts = `<option value="${NOTIN}"${g === NOTIN ? ' selected' : ''}>Not in this file</option>` + q.options.map(h => `<option value="${esc(h)}"${h === g ? ' selected' : ''}>${esc(h)}</option>`).join('');
+    return `<div class="qi"><label class="qq" for="qs-${i}">${esc(q.question)} ${tag}</label><div class="qw">${esc(q.why)}</div><select id="qs-${i}" data-qi="${i}">${opts}</select><div class="qex" id="qx-${i}">${exLine(q, g)}</div></div>`;
+  }).join('');
+  $('#qm').hidden = false; setTimeout(() => ($('#qm-list select') || $('#qm-ok')).focus(), 30);
+}
+function closeQM() { $('#qm').hidden = true; }
+$('#qm-list').addEventListener('change', e => { const t = e.target.closest('select[data-qi]'); if (!t) return; const i = +t.dataset.qi; qmAns[i] = t.value; $('#qx-' + i).innerHTML = exLine(qmQs[i], t.value); });
+$('#qm-list').addEventListener('click', e => { const b = e.target.closest('[data-u]'); if (!b) return; const i = +b.dataset.qi; qmAns[i] = b.dataset.u; b.parentElement.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); });
+function qmFinish(useAnswers) {
+  const c = { colMap: { plots: {}, survey: {} } };
+  if (useAnswers) qmQs.forEach((q, i) => { const a = qmAns[i]; if (q.field === 'area_unit') c.areaUnit = a; else c.colMap[q.kind][q.field] = a === NOTIN ? null : a; });
+  colChoice = useAnswers ? c : {};
+  if (useAnswers && $('#qm-rem').checked) qmSave(qmQs, c);
+  closeQM(); qmAsked = true; $('#b-cols').hidden = false;
+  const d = qmDone; qmDone = null; d && d();
+}
+$('#qm-ok').addEventListener('click', () => qmFinish(true));
+$('#qm-skip').addEventListener('click', () => qmFinish(false));
+$('#qm').addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); qmFinish(false); } if (e.key === 'Tab') { const f = [...$('#qm').querySelectorAll('button,select,input')].filter(x => !x.disabled); const a = f[0], z = f[f.length - 1]; if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); } } });
+$('#b-cols').addEventListener('click', () => { const qs = QC.reviewColumns({ plots: data.plots || [], survey: data.survey || [] }); if (!qs.length) { status('TreeTrace is sure about every column in these files.'); return; } openQM(qs, () => runQC(false)); });
+function emptyState() { res = QC.run({ plots: [], kml: [], survey: [] }, settings); view = { cat: 'All', sev: 'All', q: '', plot: '', check: '', limit: 60 }; focus = null; closeDetail(); render(); }
+$('#b-clear').addEventListener('click', () => { colChoice = {}; $('#b-cols').hidden = true; data.plots = data.kml = data.survey = null; ['plots', 'kml', 'survey'].forEach(w => { setFile(w, ''); $('#f-' + w).value = ''; }); emptyState(); status('Cleared. Add your files.'); });
+
+const SEVL = { high: 'Red flag', med: 'Check', low: 'Minor' };
+const U = x => String(x == null ? '' : x).toUpperCase();
+let focus = null, openId = null;   // focus: { kind: 'plot' | 'village' | 'species' | 'check', value }
+const KIND = { plot: 'Plot', village: 'Village', species: 'Species', check: 'Problem' };
+function focusIds() {
+  if (!focus || !res) return null;
+  if (focus.kind === 'plot') return new Set([U(focus.value)]);
+  if (focus.kind === 'village' || focus.kind === 'species') return new Set(res.plotStats.filter(p => (p[focus.kind] || '(blank)') === focus.value).map(p => U(p.id)));
+  return new Set(res.flags.filter(f => f.check === focus.value).map(f => U(f.plot)));
+}
+function fFlags() { if (!focus) return res.flags; if (focus.kind === 'check') return res.flags.filter(f => f.check === focus.value); const ids = focusIds(); return res.flags.filter(f => ids.has(U(f.plot))); }
+function fStats() { const ids = focusIds(); return ids ? res.plotStats.filter(p => ids.has(U(p.id))) : res.plotStats; }
+function setFocus(kind, value) { if (focus && focus.kind === kind && focus.value === value) focus = null; else focus = { kind, value }; view.limit = 60; render(); }
+function clearFocus() { focus = null; render(); }
+function totalsNow() {
+  if (!focus) return res.totals;
+  const ps = fStats(), fl = fFlags(), hi = new Set(fl.filter(f => f.sev === 'high').map(f => U(f.plot)));
+  const sv = ps.filter(p => p.survival != null), ch = sv.reduce((s, p) => s + p.checked, 0), r2 = x => Math.round(x * 100) / 100;
+  return { plots: ps.length, declaredHa: r2(ps.reduce((s, p) => s + (isFinite(p.area) ? p.area : 0), 0)), mapHa: r2(ps.reduce((s, p) => s + (p.mapArea || 0), 0)), surveyedPlots: sv.length,
+    survival: ch ? Math.round(sv.reduce((s, p) => s + p.alive, 0) / ch * 1000) / 10 : null, replant: sv.reduce((s, p) => s + (p.replant || 0), 0),
+    readiness: ps.length ? Math.round(ps.filter(p => !hi.has(U(p.id))).length / ps.length * 100) : 0,
+    high: fl.filter(f => f.sev === 'high').length, med: fl.filter(f => f.sev === 'med').length, low: fl.filter(f => f.sev === 'low').length };
+}
+function renderFbar() {
+  const b = $('#fbar'); b.hidden = !focus; if (!focus) return;
+  const t = totalsNow();
+  $('#fbar-t').textContent = `${KIND[focus.kind]}: ${focus.value}`;
+  $('#fbar-n').textContent = `${t.plots} plot${t.plots === 1 ? '' : 's'} · ${t.high + t.med + t.low} flags`;
+}
+$('#fbar-x').addEventListener('click', clearFocus);
+function worst() { const m = new Map(), r = { high: 3, med: 2, low: 1 }; for (const f of fFlags()) { const k = String(f.plot).toUpperCase(); if ((m.get(k) || 0) < r[f.sev]) m.set(k, r[f.sev]); } return m; }
+
+function render() {
+  const t = totalsNow(); renderFbar();
+  $('#k-ready').innerHTML = `${t.readiness}<small>%</small>`;
+  { const wm = worst(); let r = 0, c = 0, g = 0; for (const p of fStats()) { const w = wm.get(String(p.id).toUpperCase()) || 0; if (w === 3) r++; else if (w === 2) c++; else g++; }
+    const parts = [['leaf', 'Clean', g], ['md', 'Check only', c], ['hi', 'Red flag', r]].filter(x => x[2]);
+    $('#k-seg').innerHTML = parts.map(([v, l, n]) => `<i role="button" tabindex="0" data-st="${l}" style="flex-grow:${n};background:var(--${v});cursor:pointer${stSel && stSel !== l ? ';opacity:.35' : ''}" data-tip="${l}: ${n} plots. Click to see the list"></i>`).join('');
+    $('#k-seglg').innerHTML = parts.map(([v, l, n]) => `<button type="button" class="stb" data-st="${l}" aria-pressed="${stSel === l}"><i class="dot" style="background:var(--${v})"></i>${l} <b>${n}</b></button>`).join(''); }
+  renderStList();
+  const k = [[fmt(t.plots), 'plots in list'], [`${fmt(t.declaredHa)} / ${fmt(t.mapHa)}`, 'ha declared / on map'], [t.survival == null ? '–' : t.survival + '%', `survival (${t.surveyedPlots} plots surveyed)`], [fmt(t.replant), 'trees to replant (est.)']];
+  $('#kpis').innerHTML = k.map(([a, b]) => `<div><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join('');
+  $('#sevs').innerHTML = `<span class="pill p-high">${t.high} red flags</span><span class="pill p-med">${t.med} to check</span><span class="pill p-low">${t.low} minor</span>`;
+  drawMap(); renderTally(); renderTable(); renderSurvival(); drawDB(); if (typeof navCounts === 'function') navCounts();
+}
+
+const svg = $('#svg');
+const zv = { k: 1, tx: 0, ty: 0 };
+function drawMap() {
+  const W = svg.clientWidth, H = svg.clientHeight; if (!res || !W) return;
+  const fs = res.features;
+  $('#map-title').textContent = `Plot map · ${fs.length} polygons`;
+  if (!fs.length) { svg.innerHTML = `<text x="${W / 2}" y="${H / 2}" text-anchor="middle" fill="var(--mute)" font-size="15">Add a boundary map (KML) to see plots here</text>`; return; }
+  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  const rings = g => g.type === 'Polygon' ? [g.coordinates] : g.coordinates;
+  for (const f of fs) for (const p of rings(f.geometry)) for (const [x, y] of p[0]) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+  const kx = Math.cos((y0 + y1) / 2 * Math.PI / 180), pad = 22;
+  const s = Math.min((W - 2 * pad) / Math.max((x1 - x0) * kx, 1e-9), (H - 2 * pad) / Math.max(y1 - y0, 1e-9));
+  const ox = (W - (x1 - x0) * kx * s) / 2, oy = (H - (y1 - y0) * s) / 2;
+  const X = x => ox + (x - x0) * kx * s, Y = y => oy + (y1 - y) * s;
+  const wm = worst(), col = { 3: 'var(--hi)', 2: 'var(--md)', 1: 'var(--leaf)', 0: 'var(--leaf)' };
+  const area = r => r.area >= 1 ? r.area.toFixed(2) : r.area.toFixed(3);
+  { let c = [0, 0, 0, 0]; for (const f of fs) { if (!f.inList) c[3]++; else { const w = wm.get(f.id) || 0; c[w === 3 ? 0 : w === 2 ? 1 : 2]++; } } $('#maplg').innerHTML = [['var(--hi)', 'Red flag', c[0]], ['var(--md)', 'Check', c[1]], ['var(--leaf)', 'Clean', c[2]], ['', 'Not in plot list', c[3]]].map(([col, l, n]) => `<span><i style="${col ? 'background:' + col : 'border:1.5px dashed var(--soil)'}"></i>${l} <b style="color:var(--ink)">${n}</b></span>`).join(''); }
+  const fIds = focusIds();
+  const k = zv.k, vil = new Map(), statById = new Map(res.plotStats.map(p => [String(p.id).toUpperCase(), p]));
+  const shapes = fs.map(f => {
+    const w = wm.get(f.id) || 0;
+    let bx0 = 1e9, bx1 = -1e9, by0 = 1e9, by1 = -1e9;
+    const d = rings(f.geometry).map(p => p.map(r => 'M' + r.map(([x, y]) => { const a = X(x), b = Y(y); bx0 = Math.min(bx0, a); bx1 = Math.max(bx1, a); by0 = Math.min(by0, b); by1 = Math.max(by1, b); return a.toFixed(1) + ',' + b.toFixed(1); }).join('L') + 'Z').join('')).join('');
+    const c = f.inList ? col[w] : 'var(--soil)', dim = fIds && !fIds.has(U(f.id));
+    const ps = statById.get(f.id); const tipT = `${f.id}${ps ? ' · ' + ps.farmer + ', ' + ps.village : ''} · map ${area(f)} ha${ps && isFinite(ps.area) ? ', declared ' + ps.area + ' ha' : ''}${ps && ps.survival != null ? ' · survival ' + ps.survival + '%' : ''} · ${w === 3 ? 'red flag' : w === 2 ? 'check' : f.inList ? 'clean' : 'not in plot list'}`; const tip = ''; if (ps && ps.village) { const v = vil.get(ps.village) || { x: 0, y: 0, n: 0, top: 1e9 }; v.x += (bx0 + bx1) / 2; v.y += (by0 + by1) / 2; v.n++; v.top = Math.min(v.top, by0); vil.set(ps.village, v); }
+    const small = Math.max(bx1 - bx0, by1 - by0) * k < 7;
+    return { w, html: `<path d="${d}" data-id="${esc(f.id)}" data-tip="${esc(tipT)}" fill="${f.inList ? c : 'none'}" fill-opacity="${dim ? '.12' : '.85'}" ${dim ? 'stroke-opacity=".3"' : ''} stroke="${f.inList ? 'var(--card)' : c}" vector-effect="non-scaling-stroke" ${f.inList ? '' : 'stroke-dasharray="4 3" stroke-width="1.6"'}>${tip}</path>` + (small ? `<circle cx="${((bx0 + bx1) / 2).toFixed(1)}" cy="${((by0 + by1) / 2).toFixed(1)}" r="${(4.5 / k).toFixed(2)}" data-id="${esc(f.id)}" data-tip="${esc(tipT)}" fill="${f.inList ? c : 'none'}" stroke="${f.inList ? 'var(--card)' : c}" stroke-width="1" vector-effect="non-scaling-stroke">${tip}</circle>` : '') };
+  }).sort((a, b) => a.w - b.w).map(x => x.html).join('');
+  const km = 1 / 111.32 * kx * s * k; const len = [0.1, 0.25, 0.5, 1, 2, 5, 10, 25, 50].find(l => l * km > 50) || 50;
+  const labels = [...vil.entries()].filter(([, v]) => v.n >= 2).map(([name, v]) => `<text x="${(v.x / v.n * k + zv.tx).toFixed(1)}" y="${(v.top * k + zv.ty - 10).toFixed(1)}" text-anchor="middle" font-size="13" font-weight="600" fill="var(--mute)" style="paint-order:stroke;stroke:var(--bg);stroke-width:4px;pointer-events:none">${esc(name)}</text>`).join('');
+  svg.innerHTML = `<g id="vp" transform="translate(${zv.tx},${zv.ty}) scale(${k})">${shapes}</g><g id="vlab">${labels}</g><g font-size="13" fill="var(--mute)"><line x1="14" x2="${14 + len * km}" y1="${H - 12}" y2="${H - 12}" stroke="var(--mute)" stroke-width="2"/><text x="${20 + len * km}" y="${H - 8}" style="paint-order:stroke;stroke:var(--card);stroke-width:4px">${len < 1 ? len * 1000 + ' m' : len + ' km'}</text></g>`;
+}
+function zoomBy(f, cx, cy) { const W = svg.clientWidth, H = svg.clientHeight; cx ??= W / 2; cy ??= H / 2; const nk = Math.max(1, Math.min(400, zv.k * f)); zv.tx = cx - (cx - zv.tx) * nk / zv.k; zv.ty = cy - (cy - zv.ty) * nk / zv.k; zv.k = nk; if (nk === 1) zv.tx = zv.ty = 0; drawMap(); }
+$('#z-in').addEventListener('click', () => zoomBy(2)); $('#z-out').addEventListener('click', () => zoomBy(.5)); $('#z-0').addEventListener('click', () => { zv.k = 1; zv.tx = zv.ty = 0; drawMap(); });
+svg.addEventListener('wheel', e => { e.preventDefault(); const r = svg.getBoundingClientRect(); zoomBy(e.deltaY < 0 ? 1.4 : 1 / 1.4, e.clientX - r.left, e.clientY - r.top); }, { passive: false });
+let drag = null;
+svg.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, tx: zv.tx, ty: zv.ty, moved: false }; });
+svg.addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.abs(dx) + Math.abs(dy) > 4) { drag.moved = true; svg.setPointerCapture?.(e.pointerId); } if (drag.moved) { zv.tx = drag.tx + dx; zv.ty = drag.ty + dy; const g = $('#vp'); if (g) g.setAttribute('transform', `translate(${zv.tx},${zv.ty}) scale(${zv.k})`); const lb = $('#vlab'); if (lb) lb.style.display = 'none'; } });
+svg.addEventListener('pointerup', e => { const d = drag; drag = null; if (d && d.moved) { drawMap(); return; } const p = e.target.closest('[data-id]'); if (!p) return; openPlot(p.dataset.id); });
+const mapObs = new ResizeObserver(drawMap); mapObs.observe(svg);
+
+function renderTally() {
+  const m = new Map(), rk = { high: 0, med: 1, low: 2 };
+  for (const f of fFlags()) { const k = f.check; if (!m.has(k)) m.set(k, { n: 0, sev: f.sev, cat: f.cat }); const x = m.get(k); x.n++; if (rk[f.sev] < rk[x.sev]) x.sev = f.sev; }
+  const max = Math.max(1, ...[...m.values()].map(v => v.n)), col = { high: 'hi', med: 'md', low: 'lo' };
+  const html = ['Map vs list', 'Records', 'Survival'].map(cat => {
+    const arr = [...m.entries()].filter(([, v]) => v.cat === cat).sort((a, b) => rk[a[1].sev] - rk[b[1].sev] || b[1].n - a[1].n);
+    if (!arr.length) return '';
+    return `<div class="tgrp">${cat}</div>` + arr.map(([k, v]) => `<button class="row${focus && focus.kind === 'check' && focus.value === k ? ' on' : ''}" type="button" data-check="${esc(k)}" data-tip="${esc(k)}: ${v.n} flags (${SEVL[v.sev]})"><span><i class="dot" style="background:var(--${col[v.sev]})"></i>${esc(k)}</span><span class="bar"><i style="width:${v.n / max * 100}%;background:var(--${col[v.sev]})"></i></span><b>${v.n}</b></button>`).join('');
+  }).join('');
+  $('#tally').innerHTML = html || '<p class="muted">No flags. The data is clean.</p>';
+}
+$('#tally').addEventListener('click', e => { const b = e.target.closest('[data-check]'); if (!b) return; setFocus('check', b.dataset.check); });
+
+function filtered() {
+  const q = view.q.toLowerCase();
+  return fFlags().filter(f => (view.cat === 'All' || f.cat === view.cat) && (view.sev === 'All' || f.sev === view.sev) && (!view.check || f.check === view.check) && (!view.plot || String(f.plot).toUpperCase() === view.plot) && (!q || [f.plot, f.farmer, f.village, f.check, f.detail].join(' ').toLowerCase().includes(q)));
+}
+function renderTable() {
+  const cats = ['All', 'Map vs list', 'Records', 'Survival'], sevs = ['All', 'high', 'med', 'low'];
+  $('#chips').innerHTML = cats.map(c => `<button class="chip" type="button" data-cat="${c}" aria-pressed="${view.cat === c}">${c === 'All' ? 'All checks' : c}</button>`).join('') + '<span class="sep"></span>' + sevs.map(s => `<button class="chip" type="button" data-sev="${s}" aria-pressed="${view.sev === s}">${s === 'All' ? 'All levels' : SEVL[s]}</button>`).join('') + (view.check || view.plot ? `<button class="chip" type="button" data-reset="1" aria-pressed="true">${esc(view.check || view.plot)} ✕</button>` : '');
+  const rows = filtered();
+  $('#tbl tbody').innerHTML = rows.slice(0, view.limit).map(f => `<tr><td><span class="pill p-${f.sev}">${SEVL[f.sev]}</span></td><td style="white-space:nowrap" data-plot="${esc(f.plot)}">${f.plot ? `<a href="#" onclick="return false" style="color:inherit">${esc(f.plot)}</a>` : ''}</td><td>${esc(f.farmer)}</td><td>${esc(f.village)}</td><td><b>${esc(f.check)}</b></td><td>${esc(f.detail)}</td><td class="fix">${esc(f.fix)}</td></tr>`).join('') || '<tr><td colspan="7" class="muted">No flags match this filter.</td></tr>';
+  const more = $('#b-more'); more.hidden = rows.length <= view.limit; more.textContent = `Show more (${rows.length - view.limit})`;
+}
+$('#chips').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.cat) view.cat = b.dataset.cat; if (b.dataset.sev) view.sev = b.dataset.sev; if (b.dataset.reset) { view.check = ''; view.plot = ''; $('#q').value = ''; view.q = ''; } view.limit = 60; renderTable(); });
+$('#q').addEventListener('input', e => { view.q = e.target.value.trim(); view.plot = ''; view.limit = 60; renderTable(); });
+$('#b-more').addEventListener('click', () => { view.limit += 200; renderTable(); });
+
+function bars(list, el, kind) {
+  const thr = settings.survivalMin;
+  $(el).innerHTML = list.length ? `<div class="thr"><span style="left:${thr}%">${thr}% target</span></div>` + list.map(x => `<button type="button" class="row srow${focus && focus.kind === kind && focus.value === x.name ? ' on' : ''}" data-kind="${kind}" data-val="${esc(x.name)}" data-tip="${esc(x.name)}: ${x.survival}% alive (${fmt(x.alive)} of ${fmt(x.checked)} checked, ${x.plots} plots). About ${fmt(x.replant)} trees to replant."><span>${esc(x.name)}</span><span class="bar" style="position:relative;overflow:visible"><i style="width:${x.survival}%;background:var(--${x.survival < settings.survivalCritical ? 'hi' : x.survival < thr ? 'md' : 'leaf'})"></i><s style="position:absolute;top:-5px;bottom:-5px;left:${thr}%;border-left:1.5px solid var(--ink);opacity:.55"></s></span><b>${x.survival}%</b><small>${x.plots} plot${x.plots === 1 ? '' : 's'}</small></button>`).join('') : '<p class="muted">Add a survival survey to see this.</p>';
+}
+function renderSurvival() {
+  const t = res.totals;
+  $('#sv-title').textContent = t.survival == null ? 'Survival' : `Survival ${t.survival}%: about ${fmt(t.replant)} trees to replant`;
+  $('#sv-sub').textContent = t.survival == null ? 'No survival survey file added.' : `${t.surveyedPlots} of ${t.plots} plots surveyed. Thin line = target ${settings.survivalMin}%. Replant = planted × (1 − survival) per plot.`;
+  bars(res.bySpecies, '#by-sp', 'species'); bars(res.byVillage, '#by-vi', 'village');
+  $('#hot tbody').innerHTML = res.hotspots.length ? res.hotspots.map(h => `<tr data-v="${esc(h.village)}"><td>${esc(h.village)}</td><td>${esc(h.species)}</td><td class="n">${h.plots}</td><td class="n">${h.survival}%</td><td class="n">${fmt(h.replant)}</td></tr>`).join('') : '<tr><td colspan="5" class="muted">No hotspots.</td></tr>';
+}
+
+['#by-sp', '#by-vi'].forEach(el => $(el).addEventListener('click', e => { const b = e.target.closest('[data-kind]'); if (b) setFocus(b.dataset.kind, b.dataset.val); }));
+$('#hot').addEventListener('click', e => { const r = e.target.closest('tr[data-v]'); if (r) setFocus('village', r.dataset.v); });
+
+// ---- declared vs map table ----
+function drawDB() {
+  if (!res) return;
+  const o = settings;
+  const both = fStats().filter(p => isFinite(p.area) && p.area > 0 && p.mapArea != null);
+  const bad = both.map(p => Object.assign({ d: p.mapArea - p.area }, p)).filter(p => Math.abs(p.d) > o.areaTolHa && Math.abs(p.d) / p.area * 100 > o.areaTolPct).sort((a, b) => Math.abs(b.d) - Math.abs(a.d));
+  const sumD = both.reduce((s, p) => s + p.area, 0), sumM = both.reduce((s, p) => s + p.mapArea, 0);
+  $('#db-sum').innerHTML = [[`${fmt(Math.round(sumD * 100) / 100)} ha`, 'on paper (plots on both)'], [`${fmt(Math.round(sumM * 100) / 100)} ha`, 'on map (same plots)'], [`${bad.length} of ${both.length}`, `plots off by >${o.areaTolPct}%`], [`${fmt(Math.round(bad.reduce((s, p) => s + Math.abs(p.d), 0) * 100) / 100)} ha`, 'total gap in those plots']].map(([a, b]) => `<div><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join('');
+  const tb = $('#dbt tbody'), hd = $('#dbt thead');
+  if (!bad.length) { hd.hidden = true; tb.innerHTML = `<tr><td colspan="7" class="muted">${both.length ? 'All mapped plots match their declared area.' : 'Add a plot list and a KML to compare areas.'}</td></tr>`; $('#db-more').textContent = ''; return; }
+  hd.hidden = false;
+  const r2 = v => (Math.round(v * 100) / 100).toFixed(2);
+  tb.innerHTML = bad.slice(0, 15).map(p => { const pct = Math.round(p.d / p.area * 100), big = Math.abs(p.d) / p.area > .5;
+    return `<tr data-id="${esc(p.id)}" style="cursor:pointer"><td data-l="Plot"><b>${esc(p.id)}</b></td><td data-l="Farmer">${esc(p.farmer)}</td><td data-l="Village">${esc(p.village)}</td><td class="n" data-l="On paper">${r2(p.area)} ha</td><td class="n" data-l="On map">${r2(p.mapArea)} ha</td><td class="n" data-l="Difference">${p.d > 0 ? '+' : '−'}${r2(Math.abs(p.d))} ha (${pct > 0 ? '+' : ''}${pct}%)</td><td data-l="Status"><span class="pill ${big ? 'p-high' : 'p-med'}">${p.d > 0 ? 'Map bigger' : 'Map smaller'}${big ? ', big gap' : ''}</span></td></tr>`; }).join('');
+  $('#db-more').textContent = bad.length > 15 ? `+ ${bad.length - 15} more plots with an area gap (see Flags below).` : '';
+}
+$('#dbt').addEventListener('click', e => { const g = e.target.closest('[data-id]'); if (g) openPlot(g.dataset.id); });
+$('#tbl').addEventListener('click', e => { const c = e.target.closest('td[data-plot]'); if (c && c.dataset.plot) openPlot(c.dataset.plot); });
+
+// ---- plot detail panel ----
+function openPlot(id) { focus = { kind: 'plot', value: findStat(id)?.id || id }; view.limit = 60; render(); openDetail(id); }
+var stSel = null;
+function renderStList() {
+  const box = $('#stl'); if (!stSel || !res) { box.hidden = true; return; }
+  const wm = worst(), want = { 'Clean': [0, 1], 'Check only': [2], 'Red flag': [3] }[stSel];
+  const byPlot = new Map(); for (const f of fFlags()) { const k = U(f.plot); if (!byPlot.has(k)) byPlot.set(k, []); byPlot.get(k).push(f); }
+  const rank = { high: 0, med: 1, low: 2 };
+  const rows = fStats().filter(p => want.includes(wm.get(U(p.id)) || 0));
+  $('#stl-t').textContent = `${stSel}: ${rows.length} plot${rows.length === 1 ? '' : 's'}`;
+  $('#stl-s').textContent = stSel === 'Clean' ? 'No red flag and nothing to check (minor notes like spelling may still show). Click a row to open the plot.' : stSel === 'Check only' ? 'Plots with something to check but no red flag. Click a row to open the plot.' : 'Plots with at least one red flag: fix these before the audit. Click a row to open the plot.';
+  $('#stl-tb tbody').innerHTML = rows.map(p => { const fl = (byPlot.get(U(p.id)) || []).sort((a, b) => rank[a.sev] - rank[b.sev]); const probs = [...new Set(fl.map(f => f.check))]; return `<tr data-pid="${esc(p.id)}" style="cursor:pointer"><td style="white-space:nowrap"><b>${esc(p.id)}</b></td><td>${esc(p.farmer)}</td><td>${esc(p.village)}</td><td>${esc(p.species)}</td><td class="n">${isFinite(p.area) ? esc(p.area) : '–'}</td><td class="n">${p.survival == null ? '–' : esc(p.survival) + '%'}</td><td>${probs.length ? esc(probs.join(', ')) : '<span class="muted">No problems</span>'}</td></tr>`; }).join('') || '<tr><td colspan="7" class="muted">No plots in this group.</td></tr>';
+  box.hidden = false;
+}
+$('#stl-x').addEventListener('click', () => { stSel = null; render(); });
+function pickSt(l) { stSel = stSel === l ? null : l; render(); if (stSel) $('#stl').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+document.addEventListener('click', e => { const t = e.target.closest('[data-st]'); if (t) pickSt(t.dataset.st); const r = e.target.closest('#stl-tb tr[data-pid]'); if (r) openPlot(r.dataset.pid); });
+document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches?.('#k-seg [data-st]')) { e.preventDefault(); pickSt(e.target.dataset.st); } });
+function findStat(id) { return res.plotStats.find(p => U(p.id) === U(id)); }
+function closeDetail() { openId = null; $('#detail').hidden = true; }
+$('#dt-x').addEventListener('click', closeDetail);
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#detail').hidden) closeDetail(); });
+function shapeSvg(feats, pts) {
+  const rings = g => g.type === 'Polygon' ? [g.coordinates] : g.coordinates;
+  const all = []; feats.forEach(f => rings(f.geometry).forEach(p => p[0].forEach(c => all.push(c)))); pts.forEach(c => all.push(c));
+  if (!all.length) return '<p class="muted">Not on the map (no polygon in the KML).</p>';
+  let x0 = Math.min(...all.map(c => c[0])), x1 = Math.max(...all.map(c => c[0])), y0 = Math.min(...all.map(c => c[1])), y1 = Math.max(...all.map(c => c[1]));
+  const W = 400, H = 190, pad = 16, kx = Math.cos((y0 + y1) / 2 * Math.PI / 180), sc = Math.min((W - 2 * pad) / Math.max((x1 - x0) * kx, 1e-7), (H - 2 * pad) / Math.max(y1 - y0, 1e-7));
+  const ox = (W - (x1 - x0) * kx * sc) / 2, oy = (H - (y1 - y0) * sc) / 2, X = x => (ox + (x - x0) * kx * sc).toFixed(1), Y = y => (oy + (y1 - y) * sc).toFixed(1);
+  const d = feats.map(f => rings(f.geometry).map(p => p.map(r => 'M' + r.map(c => X(c[0]) + ',' + Y(c[1])).join('L') + 'Z').join('')).join('')).join('');
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Plot boundary"><path d="${d}" fill="var(--leaf)" fill-opacity=".35" stroke="var(--leaf)" stroke-width="2"/>${pts.map(c => `<circle cx="${X(c[0])}" cy="${Y(c[1])}" r="5" fill="var(--ink)" stroke="var(--card)" stroke-width="2"/>`).join('')}</svg>`;
+}
+function openDetail(id) {
+  const st = findStat(id), fs = res.features.filter(f => U(f.id) === U(id)), fl = res.flags.filter(f => U(f.plot) === U(id));
+  if (!st && !fs.length && !fl.length) { closeDetail(); return; }
+  openId = id;
+  const w = fl.some(f => f.sev === 'high') ? 'high' : fl.some(f => f.sev === 'med') ? 'med' : fl.length ? 'low' : '';
+  const n2 = v => v == null || !isFinite(v) ? '–' : (Math.round(v * 100) / 100).toFixed(2);
+  const r = (a, b) => `<dt>${a}</dt><dd>${b}</dd>`;
+  let h = `<p style="margin:6px 0 0">${w ? `<span class="pill p-${w}">${SEVL[w]}</span>` : '<span class="pill" style="color:var(--leaf)">No flags</span>'} <span class="muted">${fl.length} flag${fl.length === 1 ? '' : 's'}</span></p>`;
+  h += '<h3>From the plot list</h3>' + (st ? `<dl>${r('Farmer', esc(st.farmer) || '–')}${r('Village', esc(st.village) || '–')}${r('Species', esc(st.species) || '–')}${r('Area on paper', n2(st.area) + ' ha')}${st.land != null && isFinite(st.land) ? r('Farmer total land', n2(st.land) + ' ha') : ''}${r('Trees planted', fmt(st.planted))}${r('Planting date', esc(st.plantingDate) || '–')}${isFinite(st.lat) ? r('GPS', st.lat + ', ' + st.lon) : ''}${r('Row in file', (st.rows || []).join(', '))}</dl>` : '<p class="muted">Not in the plot list: this polygon is only in the KML.</p>');
+  const pts = st ? (st.surveys || []).filter(s => isFinite(s.lat) && isFinite(s.lon)).map(s => [s.lon, s.lat]) : [];
+  h += `<h3>On the map</h3>${shapeSvg(fs, pts)}<p class="muted" style="margin:6px 0 0">${fs.length ? `Map area ${n2(fs.reduce((a, f) => a + f.area, 0))} ha${st && isFinite(st.area) ? ` vs ${n2(st.area)} ha on paper` : ''}.` : ''}${pts.length ? ' Dark dots = where the survey was taken.' : ''}</p>`;
+  h += '<h3>Survival surveys</h3>' + (st && st.surveys && st.surveys.length ? `<table><thead><tr><th>Date</th><th>Surveyor</th><th class="n">Checked</th><th class="n">Alive</th><th class="n">Survival</th></tr></thead><tbody>${st.surveys.map(s => `<tr><td>${esc(s.date) || '–'}</td><td>${esc(s.surveyor) || '–'}</td><td class="n">${fmt(s.checked)}</td><td class="n">${fmt(s.alive)}</td><td class="n">${s.checked > 0 && isFinite(s.alive) ? Math.round(s.alive / s.checked * 1000) / 10 + '%' : '–'}</td></tr>`).join('')}</tbody></table>${st.replant != null ? `<p class="muted" style="margin:6px 0 0">About ${fmt(st.replant)} trees to replant.</p>` : ''}` : '<p class="muted">No survey for this plot.</p>');
+  h += `<h3>Flags (${fl.length})</h3>` + (fl.map(f => `<div class="fl"><span class="pill p-${f.sev}">${SEVL[f.sev]}</span> <b>${esc(f.check)}</b><p>${esc(f.detail)}</p><p><b>Fix:</b> ${esc(f.fix)}</p></div>`).join('') || '<p class="muted">Nothing to fix.</p>');
+  $('#dt-title').textContent = st ? st.id : String(id);
+  $('#dt-body').innerHTML = h; $('#detail').hidden = false;
+}
+
+// ---- shared hover tooltip ----
+const tip = document.createElement('div'); tip.id = 'tip'; document.body.appendChild(tip);
+document.addEventListener('pointermove', e => { const t = e.target.closest?.('[data-tip]'); if (!t || e.pointerType === 'touch') { tip.style.opacity = 0; return; } tip.textContent = t.dataset.tip; const r = tip.getBoundingClientRect(); let x = e.clientX + 14, y = e.clientY + 14; if (x + r.width > innerWidth - 8) x = e.clientX - r.width - 14; if (y + r.height > innerHeight - 8) y = e.clientY - r.height - 14; tip.style.left = x + 'px'; tip.style.top = y + 'px'; tip.style.opacity = 1; });
+
+// ---- export ----
+function workbook() {
+  const wb = XLSX.utils.book_new();
+  const add = (rows, name) => XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows.length ? rows : [{ note: 'none' }]), name);
+  add(res.flags.map(f => ({ Level: SEVL[f.sev], Category: f.cat, Plot: f.plot, Farmer: f.farmer, Village: f.village, Problem: f.check, Detail: f.detail, Fix: f.fix, Status: '', 'Fixed by': '' })), 'Flags');
+  add(res.plotStats.map(s => ({ Plot: s.id, Farmer: s.farmer, Village: s.village, Species: s.species, 'Declared ha': s.area, 'Map ha': s.mapArea, Planted: s.planted, 'Last survey': s.lastSurvey, Checked: s.checked, Alive: s.alive, 'Survival %': s.survival, 'Replant est.': s.replant })), 'Plots');
+  add(res.bySpecies.map(x => ({ Species: x.name, Plots: x.plots, Checked: x.checked, Alive: x.alive, 'Survival %': x.survival, 'Replant est.': x.replant })), 'Survival by species');
+  add(res.byVillage.map(x => ({ Village: x.name, Plots: x.plots, Checked: x.checked, Alive: x.alive, 'Survival %': x.survival, 'Replant est.': x.replant })), 'Survival by village');
+  add(Object.entries(Object.assign({ 'Checked on': res.asOf, 'Plot list': data.names.plots || '', 'Map': data.names.kml || '', 'Survey': data.names.survey || '', 'Readiness %': res.totals.readiness }, res.settings)).filter(([k]) => k !== 'asOf').map(([k, v]) => ({ Item: k, Value: v })), 'Summary');
+  return wb;
+}
+const dlMsg = t => { $('#dl-msg').textContent = t; };
+let downloads = null;
+window.claude?.use?.('downloads').then(d => { downloads = d; }).catch(() => { });
+$('#b-xlsx').addEventListener('click', async () => {
+  if (!res) return;
+  const buf = XLSX.write(workbook(), { type: 'array', bookType: 'xlsx' });
+  if (!downloads) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })); a.download = `plot-survival-qc-${res.asOf}.xlsx`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); dlMsg('Saved.'); return; }
+  try { await downloads.save({ filename: `plot-survival-qc-${res.asOf}.xlsx`, data: new Blob([buf]) }); dlMsg('Saved.'); }
+  catch (e) { dlMsg(e && e.code === 'declined' ? 'Download cancelled.' : 'Download failed: ' + (e && e.message || e)); }
+});
+$('#b-copy').addEventListener('click', async () => {
+  if (!res) return;
+  const csv = XLSX.utils.sheet_to_csv(workbook().Sheets.Flags);
+  try { await navigator.clipboard.writeText(csv); dlMsg('Flags copied. Paste into Excel.'); } catch (e) { dlMsg('Copy failed.'); }
+});
+
+// ---- AI agent ----
+let sample = null;
+if (!window.claude?.use) { $('#b-ai').disabled = true; $('#ai-msg').textContent = 'The AI agent works only in the Claude-hosted version. All rule-based checks work here.'; }
+window.claude?.use?.('sample').then(s => { sample = s; if (!s) { $('#b-ai').disabled = true; $('#ai-msg').textContent = 'The AI agent is not available in this view.'; } }).catch(() => { });
+let aiCtl = null;
+function brief() {
+  const wm = worst();
+  return { filter: focus ? `${KIND[focus.kind]} = ${focus.value}` : 'none (whole project)', totals: res.totals, totalsInFilter: focus ? totalsNow() : undefined, settings: { survivalTarget: settings.survivalMin, survivalRed: settings.survivalCritical, areaTolPct: settings.areaTolPct, maxTreesPerHa: settings.maxTreesPerHa },
+    flagsByCheck: Object.entries(res.flags.reduce((m, f) => { const k = f.sev + ' | ' + f.cat + ' | ' + f.check; m[k] = (m[k] || 0) + 1; return m; }, {})),
+    flags: res.flags.filter(f => f.sev !== 'low').slice(0, 120).map(f => [f.sev, f.plot, f.village, f.check, f.detail].join(' | ')),
+    plots: res.plotStats.slice(0, 300).map(p => [p.id, p.village, p.species, isFinite(p.area) ? p.area : '', p.mapArea ?? '', isFinite(p.planted) ? p.planted : '', p.survival ?? '', p.replant ?? '', ['ok', 'minor', 'check', 'red'][wm.get(U(p.id)) || 0]].join(' | ')),
+    plotsColumns: 'id | village | species | area_ha_paper | area_ha_map | planted | survival_% | replant_trees | worst_flag',
+    survivalBySpecies: res.bySpecies, survivalByVillage: res.byVillage, hotspots: res.hotspots };
+}
+const EX = ['Which villages are worst?', 'Give a replant plan for the worst village', 'What will the auditor ask first?', 'Which plots need a field visit this week?'];
+$('#ask-ex').innerHTML = EX.map(q => `<button class="chip" type="button">${q}</button>`).join('');
+$('#ask-ex').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { $('#ask-q').value = b.textContent; ask(); } });
+$('#b-ask').addEventListener('click', ask);
+$('#ask-q').addEventListener('keydown', e => { if (e.key === 'Enter') ask(); });
+let askCtl = null;
+async function ask() {
+  const q = $('#ask-q').value.trim(), out = $('#ask-out'); if (!q) return;
+  out.hidden = false;
+  if (!res || !res.plotStats.length && !res.features.length) { out.textContent = 'Add your files (or load the sample) and run the checks first.'; return; }
+  if (!sample) { out.textContent = 'The AI agent works only in the Claude-hosted version. All rule-based checks work here.'; return; }
+  askCtl?.abort(); askCtl = new AbortController();
+  const lang = $('#ai-lang').value;
+  const prompt = `You are a QC agent for an ARR (afforestation/reforestation) carbon project in India. Answer the user's question using ONLY the QC data below (plot list vs KML map vs survival survey results). If the data cannot answer it, say so in one line. Name plot IDs and numbers. Write in ${lang}${lang === 'Hinglish' ? ' (Roman-script Hindi mixed with English, simple)' : ''}. Plain text, no markdown symbols like # or **, short numbered lines where useful, under 200 words.\n\nQUESTION: ${q}\n\nDATA:\n${JSON.stringify(brief())}`;
+  out.textContent = 'Thinking…'; $('#b-ask').disabled = true;
+  try { const r = await sample(prompt, { signal: askCtl.signal, modelTier: 'default', onText: ({ text }) => { out.textContent = text; } }); out.textContent = r.text; }
+  catch (e) { out.textContent = e?.code === 'not_granted' ? 'AI permission was not given.' : e?.code === 'rate_limited' ? 'Too many requests. Try again in a minute.' : e?.name === 'AbortError' ? out.textContent : 'The agent stopped: ' + (e?.message || e); }
+  finally { $('#b-ask').disabled = false; }
+}
+$('#b-ai').addEventListener('click', async () => {
+  if (!res) return; if (!sample) { $('#ai-msg').textContent = 'The AI agent is not available in this view.'; return; }
+  aiCtl?.abort(); aiCtl = new AbortController();
+  const lang = $('#ai-lang').value, out = $('#ai-out');
+  const b0 = brief(), brief0 = { totals: b0.totals, settings: b0.settings, flagsByCheck: b0.flagsByCheck, flags: b0.flags, survivalBySpecies: b0.survivalBySpecies, survivalByVillage: b0.survivalByVillage, hotspots: b0.hotspots, spellingGroups: res.spellGroups };
+  const prompt = `You are a QC agent for an ARR (afforestation/reforestation) carbon project in India, run by a small developer or NGO/FPO partner. A VVB (Verra/Gold Standard auditor) will verify soon. Below are automated QC results from the plot list, KML boundary map and survival survey.\n\nWrite in ${lang}${lang === 'Hinglish' ? ' (Roman-script Hindi mixed with English, simple, like a field manager writes on WhatsApp)' : ''}. Plain text only, no markdown symbols like # or **. Use short numbered lines. Sections:\n1. Audit risk in 3 lines: what a VVB would most likely raise as a CAR/CL (area/plot reconciliation, overlaps = double counting, survival not measured or low, records), with numbers.\n2. Fix these five first: the five highest-impact fixes, each naming plot IDs.\n3. Village-wise field plan: for each village with problems, what the field team must do on the visit (re-walk boundary, re-survey, replant how many of which species, confirm duplicate farmer).\n4. Office/data fixes that need no field visit.\nOnly use facts in the data; do not invent plots or numbers. Keep under 350 words.\n\nDATA:\n${JSON.stringify(brief0)}`;
+  out.textContent = 'The agent is working…'; $('#b-ai').disabled = true; $('#ai-msg').textContent = '';
+  try { const r = await sample(prompt, { signal: aiCtl.signal, modelTier: 'default', onText: ({ text }) => { out.textContent = text; } }); out.textContent = r.text; }
+  catch (e) { if (e?.code === 'not_granted') { $('#ai-msg').textContent = 'AI permission was not given.'; } else if (e?.code === 'rate_limited') { $('#ai-msg').textContent = 'Too many requests. Try again in a minute.'; } else if (e?.name !== 'AbortError') { $('#ai-msg').textContent = 'The agent stopped: ' + (e?.message || e); } if (e?.text) out.textContent = e.text; }
+  finally { $('#b-ai').disabled = false; }
+});
+
+// open empty: everything 0 until files are added (sample stays one click away)
+if (window.QC && window.turf && window.XLSX) { emptyState(); status('Add your files (plot list, KML, survival survey), or click "Load sample data" to try a made-up example.'); }
+else status('Libraries did not load. Reload the page.', true);
+
+// ---- sidebar views ----
+const VT = { overview: 'Overview', files: 'Files', flags: 'Flagged list', area: 'Area check', survival: 'Survival', agent: 'Action list' };
+let curView = 'overview';
+function showView(v) {
+  if (!VT[v]) v = 'overview'; curView = v;
+  document.querySelectorAll('[data-view]').forEach(el => { el.hidden = el.dataset.view !== v; });
+  document.querySelectorAll('.nv').forEach(b => b.setAttribute('aria-current', b.dataset.go === v));
+  $('#vt').textContent = VT[v];
+  if (location.hash !== '#' + v) history.replaceState(null, '', '#' + v);
+  window.scrollTo(0, 0);
+  if (v === 'overview') requestAnimationFrame(() => drawMap());
+}
+document.querySelector('.side').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) showView(b.dataset.go); });
+window.addEventListener('hashchange', () => showView(location.hash.slice(1)));
+$('#b-gofiles').addEventListener('click', () => showView('files'));
+$('#b-run2').addEventListener('click', () => $('#b-run').click());
+function navCounts() {
+  if (!res) return; const t = res.totals || {};
+  const set = (k, n) => { const b = document.querySelector(`.nv[data-go="${k}"]`); if (!b) return; b.querySelector('.n')?.remove(); if (n) { const s = document.createElement('span'); s.className = 'n'; s.textContent = n; b.appendChild(s); } };
+  set('flags', res.flags.length); set('area', res.flags.filter(f => f.check === 'Area mismatch').length);
+  const names = [data.names?.plots, data.names?.kml, data.names?.survey].filter(x => x && (data.plots || data.kml || data.survey));
+  $('#side-files').textContent = (data.plots || data.kml || data.survey) ? `${[data.plots && 'plot list', data.kml && 'map', data.survey && 'survey'].filter(Boolean).length} of 3 files loaded` : 'No files loaded';
+}
+showView(location.hash.slice(1) || 'files');
+
+}
+</script>
+</body>
+</html>
