@@ -15,6 +15,12 @@ I read the public audit documents of 7 Indian ARR projects (about 130 auditor fi
 
 These are found late, by the auditor. TreeTrace finds them early, in a few seconds.
 
+## Case study
+**The problem:** *“The map does not match, and nobody measures survival.”*
+**TreeTrace catches both before the audit.**
+
+4-page case study (what I studied, the gaps, what I built, results on real files): [docs/TreeTrace-case-study.pdf](docs/TreeTrace-case-study.pdf)
+
 ## What you give it
 | Input | Format | Needed? |
 |---|---|---|
@@ -63,7 +69,7 @@ node scripts/scale.js 5000                # speed test with 5,000 synthetic plot
 | `data/kaggle-real-plus-synthetic/` | Real Kaggle plot list + synthetic KML and survival |
 | `data/test-files/` | Small files with unusual column names |
 | `scripts/` | Make the sample data, run the demo, run on a KML, scale test |
-| `docs/` | Results on real Verra KMLs |
+| `docs/` | Results on real Verra KMLs, and the case study PDF |
 
 ## AI agent
 In the Claude-hosted version, an "Ask the agent" box and a "Write action list" button send a summary of the flags (never your files, never farmer names) to Claude. These two buttons are switched off in the GitHub Pages version. All rule-based checks work everywhere.
